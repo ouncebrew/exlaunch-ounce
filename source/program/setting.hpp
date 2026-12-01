@@ -21,6 +21,10 @@ namespace exl::setting {
     /* How large the area will be inline hook pool. */
     constexpr size_t InlinePoolSize = 0x1000;
 
+    /* How many pages of the main module patchers keep writable copies of
+     * before they write their changes (patch::impl::PatchPages). */
+    constexpr size_t PatchPageCount = 4;
+
     /* How large the formatting buffer should be for logging. The buffer will be on the stack. */
     constexpr size_t LogBufferSize = 512;
 

@@ -64,7 +64,7 @@ namespace exl::hook::nx64 {
         static_assert(sizeof(HookPool) <= HookPoolSize, "");
 
         typedef uint32_t* __restrict* __restrict instruction;
-        typedef struct {
+        struct context {
             struct fix_info {
                 uint32_t* bprx;
                 uint32_t* bprw;
@@ -117,7 +117,7 @@ namespace exl::hook::nx64 {
                     f.bprx = NULL;
                 }
             }
-        } context;
+        };
 
         //-------------------------------------------------------------------------
 
@@ -570,6 +570,9 @@ namespace exl::hook::nx64 {
             original[0] = 0x58000051u;  // LDR X17, #0x8
             original[1] = 0xd61f0220u;  // BR X17
             *reinterpret_cast<int64_t*>(original + 2) = __intval(replace);
+            /* The trampoline goes in before the branch that can lead to it. */
+            s_HookJit.Flush();
+            ctrl.Flush();
             __flush_cache(symbol, 5 * sizeof(uint32_t));
         } else {
             const util::RwPages ctrl((uintptr_t)original, 1 * sizeof(uint32_t));
@@ -584,6 +587,9 @@ namespace exl::hook::nx64 {
             }  // if
 
             __sync_cmpswap(original, *original, 0x14000000u | (pc_offset & mask));  // "B" ADDR_PCREL26
+            /* The trampoline goes in before the branch that can lead to it. */
+            s_HookJit.Flush();
+            ctrl.Flush();
             __flush_cache(symbol, 1 * sizeof(uint32_t));
         }  // if
 

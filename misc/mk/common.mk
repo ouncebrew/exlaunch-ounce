@@ -7,7 +7,9 @@ $(error "Please set DEVKITPRO in your environment. export DEVKITPRO=<path to>/de
 endif
 
 TOPDIR ?= $(CURDIR)
-include $(DEVKITPRO)/libnx/switch_rules
+include $(DEVKITPRO)/libounce/switch_rules
+# The Switch 2 CPU flags (SWITCH2_CPU).
+include $(DEVKITPRO)/libounce/switch2_cpu.mk
 
 #---------------------------------------------------------------------------------
 # TARGET is the name of the output
@@ -34,7 +36,7 @@ INCLUDES	:=	include
 #---------------------------------------------------------------------------------
 # options for code generation
 #---------------------------------------------------------------------------------
-ARCH	:=	-march=armv8-a+crc+crypto -mtune=cortex-a57 -mtp=soft -fPIC -fvisibility=hidden
+ARCH	:=	$(SWITCH2_CPU) -mtp=soft -fPIC -fvisibility=hidden
 
 CFLAGS	:=	-g -Wall -Werror -O3 \
 			-ffunction-sections \
@@ -43,9 +45,9 @@ CFLAGS	:=	-g -Wall -Werror -O3 \
 			$(ARCH) \
 			$(DEFINES)
 
-CFLAGS	+=	$(INCLUDE) -D__SWITCH__ -D__RTLD_6XX__
+CFLAGS	+=	$(INCLUDE) -D__SWITCH__ -D__SWITCH2__ -D__RTLD_6XX__
 
-CFLAGS	+= $(EXL_CFLAGS) -I"$(DEVKITPRO)/libnx/include" -I$(ROOT_SOURCE) $(addprefix -I,$(MODULES))
+CFLAGS	+= $(EXL_CFLAGS) -I"$(DEVKITPRO)/libounce/include" -I"$(DEVKITPRO)/portlibs/switch2/include" -I$(ROOT_SOURCE) $(addprefix -I,$(MODULES))
 
 CXXFLAGS	:= $(CFLAGS) $(EXL_CXXFLAGS) -fno-rtti -fno-exceptions -fno-asynchronous-unwind-tables -fno-unwind-tables -std=gnu++23
 

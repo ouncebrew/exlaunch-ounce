@@ -3,7 +3,8 @@
 #include "../rtld.hpp"
 
 Elf_Addr rtld::lookup_global_auto(const char *name) {
-    if (ro::g_pAutoLoadList.back == (ModuleObject *)&ro::g_pAutoLoadList) {
+    if (&ro::g_pAutoLoadList == nullptr ||
+        ro::g_pAutoLoadList.back == (ModuleObject *)&ro::g_pAutoLoadList) {
         return 0;
     }
 

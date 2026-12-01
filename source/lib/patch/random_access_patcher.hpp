@@ -48,14 +48,10 @@ namespace exl::patch {
             if(IsUnset())
                 return;
 
-            /* Get actual pointers. */
-            void* ro = (void*) RoFromAddr(m_Lowest);
-            void* rw = (void*) RwFromAddr(m_Lowest);
-            auto size = m_Highest - m_Lowest;
-
-            /* Flush data/instructions. */
-            armDCacheFlush(rw, size);
-            armICacheInvalidate(ro, size);
+            /* Write the changes through RO, which publishes the code. */
+            Commit();
+            m_Lowest = UINTPTR_MAX;
+            m_Highest = UINTPTR_MAX;
         }
 
         inline ~RandomAccessPatcher() {

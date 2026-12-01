@@ -30,7 +30,8 @@ namespace rtld {
 
     extern "C" {
         void __rtld_runtime_resolve(void);
-        extern rtld::ModuleObject exl_nx_module_runtime;
+        /* Where rtld keeps this module's object (MOD0). */
+        extern u8 exl_nx_module_runtime[];
     }
     
     Elf_Addr lookup_global_auto(const char *name);
@@ -39,9 +40,10 @@ namespace rtld {
 
 namespace nn::ro::detail {
     extern rtld::ModuleObjectList g_pManualLoadList;
-    extern rtld::ModuleObjectList g_pAutoLoadList;
+    extern rtld::ModuleObjectList g_pAutoLoadList __attribute__((weak));
     extern bool g_RoDebugFlag;
-    extern rtld::lookup_global_t g_LookupGlobalManualFunctionPointer;
+    /* Switch 2's SDK and rtld do not export it, so it is optional. */
+    extern rtld::lookup_global_t g_LookupGlobalManualFunctionPointer __attribute__((weak));
 };
 
 namespace rtld {

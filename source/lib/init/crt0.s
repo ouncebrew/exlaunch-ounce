@@ -19,8 +19,10 @@ __module_start:
     b entrypoint
     .word __nx_mod0 - __module_start
 
-    .align 4
-    .ascii "~~exlaunch uwu~~"
+    // Switch 2 does not load a module whose text holds exlaunch's
+    // "~~exlaunch uwu~~" marker at offset 0x10, after the MOD0 offset: the
+    // game closed before the module's initializer ran. The same module
+    // without it loads (Ocarina of Time, 1 December 2026).
 
 entrypoint:
    // Arguments on NSO entry:

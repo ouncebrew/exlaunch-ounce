@@ -16,17 +16,11 @@ namespace exl::patch {
             if(DoneNothing())
                 return;
 
-            /* Get actual pointers. */
-            void* ro = (void*) RoFromAddr(m_Start);
-            void* rw = (void*) RwFromAddr(m_Start);
-            auto size = m_Current - m_Start;
-
-            /* Flush data/instructions. */
-            armDCacheFlush(rw, size);
-            armICacheInvalidate(ro, size);
+            /* Write the changes through RO, which publishes the code. */
+            Commit();
 
             /* Reset start position. */
-            m_Start += size;
+            m_Start = m_Current;
         }
 
         protected:

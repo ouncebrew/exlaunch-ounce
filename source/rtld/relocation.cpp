@@ -3,8 +3,11 @@
 #include "../rtld.hpp"
 
 extern "C" {
-    __attribute__((section(".bss")))
-    rtld::ModuleObject exl_nx_module_runtime;
+    /* rtld writes its object for this module here. Its Switch 2 size is not
+     * known; Switch 1's rtld::ModuleObject is 0xD0 bytes. kaiHEN's own
+     * modules keep 0x400 bytes, as this does. */
+    __attribute__((section(".bss"), aligned(16)))
+    u8 exl_nx_module_runtime[0x400];
 
     void exl_relocate_self(uintptr_t aslr_base, const Elf_Dyn* dynamic)
     {

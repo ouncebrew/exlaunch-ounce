@@ -226,7 +226,8 @@ bool ModuleObject::TryResolveSymbol(Elf_Addr *target_symbol_address,
     } else {
         Elf_Addr address = lookup_global_auto(name);
 
-        if (address == 0 && ro::g_LookupGlobalManualFunctionPointer) {
+        if (address == 0 && &ro::g_LookupGlobalManualFunctionPointer != nullptr &&
+            ro::g_LookupGlobalManualFunctionPointer) {
             address = ro::g_LookupGlobalManualFunctionPointer(name);
         }
 

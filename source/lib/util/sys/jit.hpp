@@ -4,6 +4,7 @@
 #include "lib/util/typed_storage.hpp"
 #include "rw_pages.hpp"
 
+#include <array>
 #include <span>
 
 #define JIT_CREATE(name, size)                              \
@@ -20,13 +21,15 @@ namespace exl::util {
     class Jit {
         std::span<const u8, Size> m_Rx;
         util::TypedStorage<RwPages> m_Pages;
+        /* The writable copy of the area (RwPages). */
+        alignas(PAGE_SIZE) std::array<u8, Size> m_Rw;
 
         inline RwPages& GetPages() { return util::GetReference(m_Pages); }
 
         public:
         constexpr Jit(std::span<const u8, Size> rx) : m_Rx(rx) {}
         inline void Initialize() {
-            util::ConstructAt(m_Pages, reinterpret_cast<uintptr_t>(m_Rx.data()), m_Rx.size());
+            util::ConstructAt(m_Pages, reinterpret_cast<uintptr_t>(m_Rx.data()), m_Rx.size(), m_Rw.data());
         }
 
         inline void Flush() {
