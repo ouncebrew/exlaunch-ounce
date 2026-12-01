@@ -36,10 +36,6 @@ What differs from upstream:
   order, and `subsdk9` loads before `sdk`.
 - **No marker after the MOD0 offset.** Switch 2 does not load a module with upstream's `~~exlaunch uwu~~`
   string at offset 0x10 of its text.
-- `nn::ro::detail::g_LookupGlobalManualFunctionPointer` is optional: Switch 2's SDK does not export it.
-
-Tested on a Switch 2 in a game: a `RandomAccessPatcher` write to the main module's read-only data, a
-trampoline hook and an inline hook on SDK functions, and upstream's example hook.
 
 # Credit
 - Atmosphère: A great reference and guide.
