@@ -19,12 +19,17 @@ __module_start:
     b entrypoint
     .word __nx_mod0 - __module_start
 
-    // Switch 2 does not load a module whose text holds exlaunch's
-    // "~~exlaunch uwu~~" marker at offset 0x10, after the MOD0 offset: the
-    // game closed before the module's initializer ran. The same module
-    // without it loads (Ocarina of Time, 1 December 2026).
-
+// The first word also selects the module header format. The Switch 2 SDK's
+// nn::ro::detail::FindModuleHeader (Ocarina of Time sdk+0x1769a0) accepts
+// 0, 0xEA000000 or 0x14000002 (b +8) as the format without a version
+// record. Any other value makes it read a version record at the offset in
+// the third word. The branch must therefore be b +8: upstream's
+// "~~exlaunch uwu~~" marker here made it b +0x18, and the game closed
+// before the module's initializer ran.
 entrypoint:
+.if entrypoint - __module_start != 8
+.error "entrypoint must follow the MOD0 offset"
+.endif
    // Arguments on NSO entry:
     //   x0=zero                  | x1=main thread handle
     // Arguments on NRO entry (homebrew ABI):
